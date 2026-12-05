@@ -40,7 +40,7 @@ cd ghostlock
 | **Launcher** | Installs Projectivy 4.74 and disables Amazon launcher | ✅ `--restore` reverts |
 | **Sideload** | Removes flag that blocks apps installed via APK | ✅ `--restore` reverts |
 | **DNS** | AdGuard DNS to block ads and trackers | ✅ `--restore` reverts |
-| **OTA** | Blocks Amazon automatic updates | ✅ `--restore` reverts |
+| **OTA** | Blocks Amazon automatic updates (3 layers) | ✅ `--restore` reverts |
 | **Timezone** | Fixes timezone to America/Sao_Paulo | ✅ `--restore` reverts |
 
 ## Installing third-party apps (UniTV, etc.)
@@ -93,6 +93,24 @@ Fire OS uses two layers to block sideloaded apps:
 2. **ADEP** (`com.amazon.adep`) — Service that shows the "potentially harmful app" screen with an option to allow. If disabled without fixing the flags, the app is blocked silently.
 
 The script fixes layer 1 (flags) directly, making layer 2 (ADEP) irrelevant.
+
+### OTA update blocking
+
+The script blocks Fire OS OTA updates with three independent layers:
+
+1. **Packages disabled** — The three OTA services (`com.amazon.device.software.ota`, `com.amazon.device.software.ota.override`, `com.amazon.tv.forcedotaupdater.v2`) are disabled with `pm disable-user` and their data cleared. Persists across reboots without root.
+
+2. **DNS-level blocking** — AdGuard DNS (`dns.adguard-dns.com`) blocks Amazon telemetry and ad domains at the DNS level.
+
+3. **Hosts-level blocking** — Amazon OTA server domains are pointed to `0.0.0.0` in `/system/etc/hosts` (requires root). Blocked domains:
+   - `softwareupdates.amazon.com`
+   - `deviceoftasoftwareupdates.amazon.com`
+   - `firs-ta-g7g.amazon.com`
+   - `fireos-ota-catalog-eu.amazon.com`
+   - `fireos-ota-catalog-na.amazon.com`
+   - `fireos-ota-catalog-fe.amazon.com`
+
+All three layers are applied automatically during `--debloat` and reverted by `--restore`.
 
 ### Temporary root
 
