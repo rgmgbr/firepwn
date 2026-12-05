@@ -245,18 +245,6 @@ do_debloat() {
         su_exec "pm clear $ota 2>/dev/null || true"
     done
 
-    info "Blocking OTA domains via /etc/hosts..."
-    su_exec '
-OTA_DOMAINS="softwareupdates.amazon.com deviceoftasoftwareupdates.amazon.com firs-ta-g7g.amazon.com fireos-ota-catalog-eu.amazon.com fireos-ota-catalog-na.amazon.com fireos-ota-catalog-fe.amazon.com"
-blockdev --setrw /dev/block/dm-0 2>/dev/null
-mount -o remount,rw / 2>/dev/null || mount -o remount,rw /system 2>/dev/null
-for d in $OTA_DOMAINS; do
-    grep -q "$d" /system/etc/hosts 2>/dev/null || echo "0.0.0.0 $d" >> /system/etc/hosts
-done
-mount -o remount,ro / 2>/dev/null; mount -o remount,ro /system 2>/dev/null
-'
-    ok "OTA domains blocked in /etc/hosts"
-
     info "Disabling Amazon app verifier (allows third-party APKs)..."
     su_exec "settings put global package_verifier_enable 0"
     su_exec "settings put global verifier_verify_adb_installs 0"
@@ -412,14 +400,6 @@ do_restore() {
     adb -s "$TARGET" shell "pm enable --user 0 com.amazon.device.software.ota" 2>&1 || true
     adb -s "$TARGET" shell "pm enable --user 0 com.amazon.device.software.ota.override" 2>&1 || true
     adb -s "$TARGET" shell "pm enable --user 0 com.amazon.tv.forcedotaupdater.v2" 2>&1 || true
-
-    info "Removing OTA domain blocks from /etc/hosts..."
-    adb -s "$TARGET" shell "su -c '
-blockdev --setrw /dev/block/dm-0 2>/dev/null
-mount -o remount,rw / 2>/dev/null || mount -o remount,rw /system 2>/dev/null
-sed -i "/softwareupdates\.amazon\.com/d;/deviceoftasoftwareupdates\.amazon\.com/d;/firs-ta-g7g\.amazon\.com/d;/fireos-ota-catalog/d" /system/etc/hosts 2>/dev/null
-mount -o remount,ro / 2>/dev/null; mount -o remount,ro /system 2>/dev/null
-'" 2>&1 || true
 
     if [ -f "$DEBLOAT_PROFILE" ]; then
         info "Re-enabling debloated packages..."
