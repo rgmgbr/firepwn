@@ -309,11 +309,11 @@ do_launcher() {
     info "Testing launcher..."
     local activity
     activity=$(adb -s "$TARGET" shell "cmd package resolve-activity --brief -a android.intent.action.MAIN -c android.intent.category.LEANBACK_LAUNCHER" 2>&1 \
-        | grep "spocky" | tr -d '\r' | head -1)
+        | grep "spocky" | tr -d '\r' | head -1 || true)
 
     if [ -z "$activity" ]; then
         activity=$(adb -s "$TARGET" shell "pm dump com.spocky.projengmenu" 2>&1 \
-            | grep -A2 "LEANBACK_LAUNCHER" | grep "com.spocky" | sed 's/.*\(com\.spocky[^ ]*\).*/\1/' | head -1 | tr -d '\r')
+            | grep -A2 "LEANBACK_LAUNCHER" | grep "com.spocky" | sed 's/.*\(com\.spocky[^ ]*\).*/\1/' | head -1 | tr -d '\r' || true)
     fi
 
     if [ -z "$activity" ]; then
