@@ -30,8 +30,8 @@ com.amazon.device.sale.service
 com.amazon.shoptv.client
 com.amazon.shoptv.firetv.client
 com.amazon.tv.livetv
-com.amazon.franktvinput
-com.amazon.livedeviceservice
+# com.amazon.franktvinput              # KEEP — required for HDMI CEC
+# com.amazon.livedeviceservice         # KEEP — required for HDMI CEC
 com.amazon.gamehub
 com.amazon.imdb.tv.android.app
 com.amazon.minitv.android.app
