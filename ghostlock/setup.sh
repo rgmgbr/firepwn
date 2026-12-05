@@ -248,11 +248,12 @@ do_debloat() {
     info "Blocking OTA domains via /etc/hosts..."
     su_exec '
 OTA_DOMAINS="softwareupdates.amazon.com deviceoftasoftwareupdates.amazon.com firs-ta-g7g.amazon.com fireos-ota-catalog-eu.amazon.com fireos-ota-catalog-na.amazon.com fireos-ota-catalog-fe.amazon.com"
-mount -o remount,rw /system 2>/dev/null
+blockdev --setrw /dev/block/dm-0 2>/dev/null
+mount -o remount,rw / 2>/dev/null || mount -o remount,rw /system 2>/dev/null
 for d in $OTA_DOMAINS; do
     grep -q "$d" /system/etc/hosts 2>/dev/null || echo "0.0.0.0 $d" >> /system/etc/hosts
 done
-mount -o remount,ro /system 2>/dev/null
+mount -o remount,ro / 2>/dev/null; mount -o remount,ro /system 2>/dev/null
 '
     ok "OTA domains blocked in /etc/hosts"
 
@@ -414,9 +415,10 @@ do_restore() {
 
     info "Removing OTA domain blocks from /etc/hosts..."
     adb -s "$TARGET" shell "su -c '
-mount -o remount,rw /system 2>/dev/null
+blockdev --setrw /dev/block/dm-0 2>/dev/null
+mount -o remount,rw / 2>/dev/null || mount -o remount,rw /system 2>/dev/null
 sed -i "/softwareupdates\.amazon\.com/d;/deviceoftasoftwareupdates\.amazon\.com/d;/firs-ta-g7g\.amazon\.com/d;/fireos-ota-catalog/d" /system/etc/hosts 2>/dev/null
-mount -o remount,ro /system 2>/dev/null
+mount -o remount,ro / 2>/dev/null; mount -o remount,ro /system 2>/dev/null
 '" 2>&1 || true
 
     if [ -f "$DEBLOAT_PROFILE" ]; then
